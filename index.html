@@ -75,12 +75,15 @@ header :focus-visible{outline-color:var(--topink)}
 .chips button::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:7px}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .when{display:flex;gap:8px;align-items:center}.when label{flex:none}
+#conf{border:2px solid var(--ink);border-radius:12px;padding:12px 14px}
+#clist b{display:block;font-size:22px;line-height:1.3;overflow-wrap:anywhere}#clist small{display:block;color:var(--soft);font-size:15px;margin-bottom:8px;overflow-wrap:anywhere}
 #say{color:var(--soft)}#say.bad{color:var(--hot);font-weight:700}
 </style>
 <form id="add" class="in" autocomplete="off">
 <label for="q"><b>What did you spend?</b></label>
 <div class="row"><input id="q" placeholder="500 dinner with friends" enterkeyhint="done"><button class="main" id="go" disabled>Add</button></div>
 <button type="button" id="mic" aria-pressed="false" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="micl">Say it</span></button>
+<div id="conf" role="status" hidden><p>Is this right?</p><div id="clist"></div><div class="acts"><button type="button" id="again">Say it again</button><button class="main">Save</button></div></div>
 <div class="chips" id="chips" role="group" aria-label="Category"></div>
 <div class="when"><label for="when">When</label><select id="when"><option value="0">Today</option><option value="1">Yesterday</option><option value="x">Another day</option></select><input id="day" type="date" aria-label="Date" hidden></div>
 <p id="say" role="status">Type an amount and a few words. The category is picked for you.</p>
@@ -137,6 +140,7 @@ main{padding-bottom:90px}
 <section><div class="in"><div class="head"><h2 id="lh">All entries</h2><button id="clear" hidden>Show all</button></div>
 <input id="find" type="search" placeholder="Search entries" aria-label="Search entries"><div id="list"></div></div></section>
 <style>
+#fb{display:grid;place-items:center;min-height:52px;border:2px solid var(--ink);border-radius:10px;color:var(--ink);font-weight:700;text-decoration:none}
 #data p{color:var(--soft);margin-bottom:12px}#data label{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:center;margin-top:16px}
 #data .acts button{border:1.5px solid var(--ink);font-weight:700}#nudge{color:var(--hot)!important;font-weight:700}
 </style>
@@ -147,6 +151,8 @@ main{padding-bottom:90px}
 <p id="lastb" style="margin-top:10px"></p>
 <label>Usual salary day (1 to 28)<input id="pd" type="number" inputmode="numeric" min="1" max="28"></label>
 </div></section>
+<section><div class="in"><h2>Feedback</h2><p style="color:var(--soft);margin:4px 0 12px">Something broken or annoying? Tap below, then choose the person who sent you this app. You can type, or send a voice note in that chat.</p>
+<a id="fb" target="_blank" rel="noopener">Send feedback on WhatsApp</a></div></section>
 </main>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
 
@@ -169,7 +175,7 @@ main{padding-bottom:90px}
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CATS=[
 ['groceries','Groceries','#2f9e63',/grocer|kirana|vegetable|veggies|sabzi|bhaji|fruit|milk|dmart|d-mart|blinkit|zepto|instamart|bigbasket|\batta\b|\brice\b|\beggs?\b/],
-['food','Food','#e8612c',/dinner|lunch|breakfast|food|restaurant|snack|coffee|\btea\b|chai|swiggy|zomato|pizza|biryani|vada|\bcafe|\bmeal|thali|drinks|\bbeer|juice|ice ?cream/],
+['food','Food','#e8612c',/dinner|lunch|breakfast|food|restaurant|snack|coffee|\btea\b|\bchai\b|swiggy|zomato|pizza|biryani|vada|\bcafe|\bmeal|thali|drinks|\bbeer|juice|ice ?cream/],
 ['homeloan','Home loan','#4a5bc4',/\b(home|house|housing|flat) ?loan|\b(home|house|flat) emi\b/],
 ['insurance','Insurance','#7f9a1f',/insurance|\blic\b|\bterm plan\b|mediclaim|\bpolicy\b/],
 ['home','Home','#3d7fd9',/\brent\b|\bhome\b|house|maid|furniture|repair|plumb|electrician|society|maintenance|kitchen|cleaning/],
@@ -198,7 +204,7 @@ const W=Object.fromEntries('one two three four five six seven eight nine ten ele
 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').forEach((w,i)=>W[w]=(i+2)*10);
 const M={hundred:100,thousand:1e3,lakh:1e5,lakhs:1e5},wd=Object.keys(W).join('|'),mu=Object.keys(M).join('|'),tk=`(?:\\d[\\d,]*(?:\\.\\d+)?(?=\\s+(?:${mu})\\b)|(?:${wd}|${mu})\\b)`,RUN=new RegExp(`\\b${tk}(?:[\\s-]+(?:and\\s+)?${tk})*`,'gi');
 // "five hundred", "3 thousand" and "two fifty" become digits
-const nums=t=>{const bare=!/\d/.test(t);return t.replace(RUN,m=>{
+const nums=t=>{t=t.replace(/[०-९]/g,c=>c.charCodeAt(0)-2406);const bare=!/\d/.test(t);return t.replace(RUN,m=>{
   const a=m.toLowerCase().split(/[\s-]+/).filter(x=>x!=='and');if(!bare&&!a.some(x=>M[x]))return m;
   let tot=0,c=0;for(const x of a){if(x==='hundred')c=(c||1)*100;else if(M[x]){tot+=(c||1)*M[x];c=0}else{const v=W[x]||parseFloat(x.replace(/,/g,''));c=c>0&&c<10&&v>=10?c*100+v:c+v}}
   return String(tot+c)})};
@@ -213,9 +219,27 @@ function parse(t){
   const note=(t.slice(0,m.x.index)+' '+t.slice(m.x.index+m.x[0].length)).replace(/\b(i have|i've|i|spent|spend|paid|add|rupees?|rs)\b/gi,' ').replace(/\s+/g,' ').trim().replace(/[.,\s]+$/,'').replace(/^(on|for)\b\s*/i,'').replace(/\s+(on|for)$/i,'');
   return{amount:Math.round(m.n*100)/100,note:note.slice(0,200)};
 }
-const guess=t=>(CATS.find(c=>c[3].test(t.toLowerCase()))||C.other)[0];
+// Words to match loosely when speech gets them slightly wrong, plus common Hindi and Marathi ones
+const WORDS={insurance:'insurance mediclaim premium bima vima विमा बीमा',homeloan:'homeloan',groceries:'groceries grocery vegetables vegetable kirana bhaji sabzi doodh dudh bazaar किराणा भाजी सब्जी दूध',food:'dinner lunch breakfast restaurant snacks coffee swiggy zomato biryani jevan nashta khana जेवण नाश्ता चहा चाय खाना',home:'furniture electrician plumber maintenance cleaning bhada भाडे किराया',travel:'travel travelling petrol diesel rickshaw metro taxi flight parking ticket pravas प्रवास रिक्षा पेट्रोल यात्रा',invest:'investment investments mutualfund',bills:'electricity recharge broadband internet subscription वीज बिजली',personal:'medicine medicines doctor haircut shopping clothes personal movie aushadh dawai kapde औषध दवा दवाई डॉक्टर कपडे कपड़े'};
+const VOC=Object.entries(WORDS).flatMap(([k,w])=>w.split(' ').map(x=>[k,x]));
+function gap(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
+function guess(t){
+  t=t.toLowerCase();const hit=CATS.find(c=>c[3].test(t));if(hit)return hit[0];
+  const w=t.split(/[^\p{L}\p{M}]+/u).filter(Boolean),tries=[...w,...w.slice(1).map((x,i)=>w[i]+x)];let best=null;   // pairs catch "in surance"
+  for(const x of tries)for(const[k,v]of VOC){
+    if(x===v)return k;
+    if(v.length<5||x.length<5||x[0]!==v[0]||/[^a-z]/.test(v))continue;
+    const d=gap(x,v);if(d<=(v.length>=8?2:1)&&(!best||d<best.d))best={k,d};
+  }
+  return best?best.k:'other';
+}
 function say(m,bad){$('say').textContent=m;$('say').className=bad?'bad':''}
-function preview(){
+let checking=false;
+function showCheck(){
+  const ps=checking?parseAll($('q').value):[];$('conf').hidden=!ps.length;
+  $('clist').innerHTML=ps.map(p=>`<b>${inr(p.amount)} under ${cat(ps.length===1&&picked||guess(p.note))[1]}</b><small>${esc(p.note||'No note')}</small>`).join('');
+}
+function preview(){showCheck();
   const t=$('q').value,ps=parseAll(t),p=ps[0],k=ps.length>1?null:picked||(t.trim()?guess(t):null);
   $('chips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
   if(isSal(t))say('Tap Add to start a new salary month.');
@@ -354,7 +378,7 @@ $('add').onsubmit=e=>{
   const w=$('when').value,date=w==='x'?$('day').value:ago(+w);if(!date){say('Pick a date.',true);return}
   const now=Date.now(),recs=ps.map((p,i)=>({...p,category:ps.length===1&&picked||guess(p.note),date,at:now+i})),refs=recs.map(()=>db.collection('expenses').doc());
   Promise.allSettled(recs.map((x,i)=>refs[i].set(x))).then(o=>{const bad=recs.filter((_,i)=>o[i].status==='rejected');if(bad.length){if(!$('q').value){$('q').value=bad.map(x=>x.amount+' '+x.note).join(', ');preview()}fail()}});
-  $('q').value='';picked=null;$('when').value='0';$('day').hidden=true;preview();go(date);
+  checking=false;$('q').value='';picked=null;$('when').value='0';$('day').hidden=true;preview();go(date);
   toast(recs.length>1?'Added '+recs.length+' entries, '+inr(sum(recs)):'Added '+inr(recs[0].amount)+' to '+cat(recs[0].category)[1],()=>refs.forEach(x=>x.delete().catch(fail)));
 };
 $('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
@@ -387,13 +411,16 @@ let rec=null,noSR=false,heard='';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const micOn=on=>{$('mic').setAttribute('aria-pressed',on);$('micl').textContent=on?'Listening. Tap to stop':'Say it';if(on)say('Say something like "500 spent on dinner".')};
 const put=t=>{$('q').value=t.trim();if($('q').value)preview()};
-const finish=()=>{if(!heard.trim())return say('I did not hear anything. Try again.',true);put(heard);if(isSal(heard)||parseAll(heard).length)$('add').requestSubmit();else say('I did not catch an amount. Add it, then tap Add.',true)};
+const finish=()=>{if(!heard.trim())return say('I did not hear anything. Try again.',true);put(heard);if(isSal(heard)||parseAll(heard).length){if(isSal(heard))$('add').requestSubmit();else{checking=true;preview();say('Tap Save to add it, or tap another category to change it.')}}else say('I did not catch an amount. Add it, then tap Add.',true)};
 const keyboard=()=>{$('q').focus();say('Tap the mic on your keyboard, speak, then tap Add.')};
+// The phone offers a few versions of what it heard: prefer one with an amount and a known category
+const bestOf=r=>[...r].map((a,i)=>{const p=parseAll(a.transcript);return{t:a.transcript,s:(p.length||isSal(a.transcript)?2:0)+(p.length&&p.every(q=>guess(q.note)!=='other')?1:0)+(/\d/.test(a.transcript)?.5:0)-i/10}}).sort((a,b)=>b.s-a.s)[0].t;
+$('again').onclick=()=>$('mic').click();
 $('mic').onclick=()=>{
   if(rec)return rec.stop();
   if(!SR||noSR)return keyboard();
-  heard='';let err=null;const x=rec=new SR();x.lang='en-IN';x.interimResults=true;
-  x.onresult=e=>{heard=[...e.results].map(r=>r[0].transcript).join(' ');put(heard)};
+  heard='';checking=false;picked=null;$('q').value='';preview();let err=null;const x=rec=new SR();x.lang='en-IN';x.interimResults=true;x.maxAlternatives=4;
+  x.onresult=e=>{heard=[...e.results].map(bestOf).join(' ');put(heard)};
   x.onerror=e=>{err=e.error};
   x.onend=()=>{rec=null;micOn(false);if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'){noSR=true;keyboard()}else if(err&&err!=='no-speech')say('Voice stopped working. Try again.',true);else finish()};
   try{x.start();micOn(true)}catch{rec=null;noSR=true;keyboard()}
@@ -453,6 +480,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('doinst').
 $('doinst').onclick=async()=>{ask?.prompt();const c=await ask?.userChoice;ask=null;$('doinst').hidden=true;if(c?.outcome==='accepted')$('inst').hidden=true};
 $('later').onclick=()=>{$('inst').hidden=true;try{sessionStorage.setItem('later',1)}catch{}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('fb').href='https://wa.me/?text='+encodeURIComponent('Kharcha Wahi feedback (v4, '+(ios?'iPhone':and?'Android':'computer')+'):\n');
 document.fonts?.load('700 16px Mukta','₹ka').catch(()=>{});document.fonts?.load('500 16px Mukta','₹ka').catch(()=>{});
 boot({});
 }

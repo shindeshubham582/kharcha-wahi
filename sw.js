@@ -1,5 +1,5 @@
 // Lets the app open without internet. Change VERSION whenever you change any file.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const FILES = ['./', 'store.js', 'report.js', 'manifest.webmanifest', 'icons/180.png', 'icons/192.png', 'icons/512.png',
   ...['latin', 'devanagari'].flatMap(s => [400, 500, 700, 800].map(w => `fonts/mukta-${s}-${w}-normal.woff2`))];
 const NAME = 'expenses-' + VERSION;
