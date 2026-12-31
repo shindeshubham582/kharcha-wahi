@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Expenses</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffc933">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(fonts/mukta-devanagari-400-normal.woff2) format('woff2');unicode-range:U+900-97F,U+1CD0-1CF4,U+200C-200D,U+20B9,U+25CC,U+A8FB}
+@font-face{font-family:Mukta;font-weight:500;font-display:swap;src:url(fonts/mukta-devanagari-500-normal.woff2) format('woff2');unicode-range:U+900-97F,U+1CD0-1CF4,U+200C-200D,U+20B9,U+25CC,U+A8FB}
+@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(fonts/mukta-devanagari-700-normal.woff2) format('woff2');unicode-range:U+900-97F,U+1CD0-1CF4,U+200C-200D,U+20B9,U+25CC,U+A8FB}
+@font-face{font-family:Mukta;font-weight:800;font-display:swap;src:url(fonts/mukta-devanagari-800-normal.woff2) format('woff2');unicode-range:U+900-97F,U+1CD0-1CF4,U+200C-200D,U+20B9,U+25CC,U+A8FB}
+@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(fonts/mukta-latin-400-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2212}
+@font-face{font-family:Mukta;font-weight:500;font-display:swap;src:url(fonts/mukta-latin-500-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2212}
+@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(fonts/mukta-latin-700-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2212}
+@font-face{font-family:Mukta;font-weight:800;font-display:swap;src:url(fonts/mukta-latin-800-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2212}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1915);--ink:light-dark(#1f1b12,#f6f0e2);--soft:light-dark(#625b4c,#bdb39e);--line:light-dark(#e4dfd2,#3b372e);--field:light-dark(#f6f3ea,#2a2720);--hot:light-dark(#b3124f,#ff86b0);--top:#ffc933;--topink:#1f1b12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,"Noto Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:10px;padding:6px 14px}
+input,select{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:8px 12px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2,p{margin:0}h2{font-size:20px;line-height:1.2}
+.in{max-width:680px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.main{background:var(--hot);color:light-dark(#fff,#1b1915);font-weight:700}
+.main:disabled{opacity:.5}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--top);color:var(--topink);padding-block:calc(14px + env(safe-area-inset-top,0px)) 24px}
+header :focus-visible{outline-color:var(--topink)}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.nav h1{font-size:16px;font-weight:700;text-align:center}
+.nav button{font-size:24px;line-height:1;width:44px;padding:0}.nav button:disabled{opacity:.25}
+#big{font-size:clamp(46px,15vw,72px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#bar{display:flex;gap:2px;height:22px;margin:14px 0 10px;background:#fff8;border-radius:6px;overflow:hidden}#bar i{min-width:3px}
+.sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0000001a;border-radius:12px;padding:4px;margin-bottom:6px}
+.modes button[aria-pressed=true]{background:var(--topink);color:var(--top);font-weight:700}
+.sals{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.sals button{border:2px solid var(--topink);font-weight:700}#cred{background:var(--topink);color:var(--top)}
+</style>
+<style>
+#inst{background:var(--ink);color:var(--bg);padding-block:calc(16px + env(safe-area-inset-top,0px)) 18px}
+#inst h2{margin-bottom:4px}#inst .acts{margin-top:10px}#inst button{border:2px solid currentColor;font-weight:700}
+#inst:not([hidden])+style+header{padding-top:14px}
+</style>
+<aside id="inst" hidden><div class="in"><h2>Add this to your Home Screen first</h2><p id="how"></p><div class="acts"><button id="doinst" hidden>Install app</button><button id="later">Use it here for now</button></div></div></aside>
+<style></style>
+<header><div class="in">
+<div class="modes" role="group" aria-label="View by"><button id="msal" aria-pressed="true">Salary month</button><button id="mcal" aria-pressed="false">Calendar month</button></div>
+<div class="nav"><button id="prev" aria-label="Previous month">‹</button><h1 id="period">This month</h1><button id="next" aria-label="Next month">›</button></div>
+<p id="biglab">Spent so far</p><div id="big">₹0</div>
+<div id="bar" aria-hidden="true"></div>
+<div class="sum"><span id="sub">Loading your entries</span></div><div class="sals"><button id="cred" disabled>Salary credited</button><button id="setb" hidden>Edit salary</button></div>
+</div></header>
+
+<style>
+#add{padding-block:22px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#q{font-size:18px;min-height:54px}.row .main{padding-inline:22px}
+#mic{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border:2px solid var(--hot);color:var(--hot);font-weight:700;font-size:18px}#mic:disabled{opacity:.5}
+#mic[aria-pressed=true]{background:var(--hot);color:light-dark(#fff,#1b1915)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);padding:4px 13px}
+.chips button::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:7px}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.when{display:flex;gap:8px;align-items:center}.when label{flex:none}
+#say{color:var(--soft)}#say.bad{color:var(--hot);font-weight:700}
+</style>
+<form id="add" class="in" autocomplete="off">
+<label for="q"><b>What did you spend?</b></label>
+<div class="row"><input id="q" placeholder="500 dinner with friends" enterkeyhint="done"><button class="main" id="go" disabled>Add</button></div>
+<button type="button" id="mic" aria-pressed="false" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="micl">Say it</span></button>
+<div class="chips" id="chips" role="group" aria-label="Category"></div>
+<div class="when"><label for="when">When</label><select id="when"><option value="0">Today</option><option value="1">Yesterday</option><option value="x">Another day</option></select><input id="day" type="date" aria-label="Date" hidden></div>
+<p id="say" role="status">Type an amount and a few words. The category is picked for you.</p>
+</form>
+
+<style>
+section{border-top:1px solid var(--line);padding-block:22px}
+#cats button{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;text-align:left;padding:8px;margin-inline:-8px;width:calc(100% + 16px)}
+#cats button[aria-pressed=true]{background:var(--field)}
+#cats b,#list b{font-variant-numeric:tabular-nums}
+#cats span.t{grid-column:1/-1;height:10px;border-radius:4px;background:var(--field)}#cats span.t i{display:block;height:100%;border-radius:4px;background:var(--c)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.day{display:flex;justify-content:space-between;color:var(--soft);padding-top:16px;font-weight:500}
+#list button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line);border-radius:0}
+#list button>i{width:12px;height:32px;border-radius:3px;background:var(--c)}
+#list small{display:block;color:var(--soft);font-size:14px;line-height:1.3}#list span{overflow-wrap:anywhere}
+.none{color:var(--soft);padding-block:8px}
+#toast{position:fixed;inset:auto 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#toast button{font-weight:800;text-decoration:underline}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(420px,calc(100% - 32px));padding:20px}dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:12px}dialog label{display:grid;gap:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .main{flex:1}
+main{padding-bottom:90px}
+</style>
+<main>
+<section><div class="in"><h2 style="margin-bottom:10px">By category</h2><div id="cats"></div></div></section>
+<section><div class="in"><div class="head"><h2 id="lh">All entries</h2><button id="clear" hidden>Show all</button></div>
+<input id="find" type="search" placeholder="Search entries" aria-label="Search entries"><div id="list"></div></div></section>
+<style>
+#data p{color:var(--soft);margin-bottom:12px}#data label{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:center;margin-top:16px}
+#data .acts button{border:1.5px solid var(--ink);font-weight:700}#nudge{color:var(--hot)!important;font-weight:700}
+</style>
+<section id="data"><div class="in"><h2 style="margin-bottom:8px">Your data</h2>
+<p>Everything is saved only on this phone. If the phone is lost or the app is removed, the entries go too, so save a backup now and then.</p>
+<p id="nudge" hidden></p>
+<div class="acts"><button id="bk">Save backup</button><button id="rs">Restore backup</button><input id="rf" type="file" accept=".json,application/json" hidden></div>
+<p id="lastb" style="margin-top:10px"></p>
+<label>Usual salary day (1 to 28)<input id="pd" type="number" inputmode="numeric" min="1" max="28"></label>
+</div></section>
+</main>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<dialog id="ed" aria-labelledby="edh"><form id="edf"><h2 id="edh">Edit entry</h2>
+<label>Amount (₹)<input id="ea" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+<label>What for<input id="en" maxlength="200"></label>
+<label>Category<select id="ec"></select></label>
+<label>Date<input id="edt" type="date" required></label>
+<div class="acts"><button type="button" id="del">Delete</button><button type="button" data-x>Cancel</button><button class="main">Save</button></div></form></dialog>
+
+<dialog id="sd" aria-labelledby="sdh"><form id="sf"><h2 id="sdh">Salary credited</h2>
+<label>Amount (₹)<input id="sa" type="number" inputmode="decimal" min="1" step="0.01" required></label>
+<label>Credited on<input id="sdt" type="date" required></label>
+<p id="snote" style="color:var(--soft)"></p>
+<div class="acts"><button type="button" id="sdel">Delete</button><button type="button" data-x>Cancel</button><button class="main">Save</button></div></form></dialog>
+
+<script src="store.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CATS=[
+['groceries','Groceries','#2f9e63',/grocer|kirana|vegetable|veggies|sabzi|bhaji|fruit|milk|dmart|d-mart|blinkit|zepto|instamart|bigbasket|\batta\b|\brice\b|\beggs?\b/],
+['food','Food','#e8612c',/dinner|lunch|breakfast|food|restaurant|snack|coffee|\btea\b|chai|swiggy|zomato|pizza|biryani|vada|\bcafe|\bmeal|thali|drinks|\bbeer|juice|ice ?cream/],
+['homeloan','Home loan','#4a5bc4',/\b(home|house|housing|flat) ?loan|\b(home|house|flat) emi\b/],
+['insurance','Insurance','#7f9a1f',/insurance|\blic\b|\bterm plan\b|mediclaim|\bpolicy\b/],
+['home','Home','#3d7fd9',/\brent\b|\bhome\b|house|maid|furniture|repair|plumb|electrician|society|maintenance|kitchen|cleaning/],
+['travel','Travel','#8b62c9',/travel|\btrip|train|\bbus\b|metro|\bauto\b|rickshaw|\bcab\b|taxi|uber|\bola\b|rapido|petrol|diesel|fuel|flight|hotel|\btoll|parking|ticket/],
+['invest','Investments','#12939a',/\bsips?\b|invest|mutual fund|\bgold\b|\bbonds?\b|\bsgb\b|\bstocks?\b|\bshares\b|\bppf\b|\bnps\b|\bfd\b|fixed deposit|zerodha|groww/],
+['bills','Bills and EMI','#7a7464',/\bbills?\b|\bemi\b|loan|electricity|recharge|wifi|broadband|internet|\bgas\b|subscription|netflix|credit card/],
+['personal','Personal','#d6317a',/personal|clothes|shirt|shoes|haircut|salon|\bgym\b|medicine|doctor|movie|shopping|amazon|flipkart|myntra|\bgift|\bbook/],
+['other','Other','#a08a3c',/$^/]];
+const C=Object.fromEntries(CATS.map(c=>[c[0],c])),cat=k=>C[k]||C.other;
+const inr=n=>(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:2,minimumFractionDigits:n%1?2:0});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const fmt=(s,o)=>D(s).toLocaleDateString('en-IN',o);
+let db,payday=26,mode='sal',at,cur,end,items=[],incomes={},salEdit=null,picked=null,filter=null,editing=null,stop=null,loaded=false,slow=false,seq=0,undoFn=null,tt;
+const A='0000-00-00',Z='9999-12-31',add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+// A salary month runs from one credit date up to the next, whenever that comes
+const range=a=>{
+  if(mode==='cal'){const d=D(a);return[iso(new Date(d.getFullYear(),d.getMonth(),1)),iso(new Date(d.getFullYear(),d.getMonth()+1,1))]}
+  const k=Object.keys(incomes).sort();return[k.filter(x=>x<=a).pop()||A,k.find(x=>x>a)||Z]};
+// the first usual payday at least 20 days after a credit, so an early credit still points to next month
+const due=s=>{const d=D(add(s,20));if(d.getDate()>payday)d.setMonth(d.getMonth()+1,payday);else d.setDate(payday);return iso(d)};
+const sum=a=>Math.round(a.reduce((t,e)=>t+e.amount,0)*100)/100;
+
+const W=Object.fromEntries('one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').map((w,i)=>[w,i+1]));
+'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').forEach((w,i)=>W[w]=(i+2)*10);
+const M={hundred:100,thousand:1e3,lakh:1e5,lakhs:1e5},wd=Object.keys(W).join('|'),mu=Object.keys(M).join('|'),tk=`(?:\\d[\\d,]*(?:\\.\\d+)?(?=\\s+(?:${mu})\\b)|(?:${wd}|${mu})\\b)`,RUN=new RegExp(`\\b${tk}(?:[\\s-]+(?:and\\s+)?${tk})*`,'gi');
+// "five hundred", "3 thousand" and "two fifty" become digits
+const nums=t=>{const bare=!/\d/.test(t);return t.replace(RUN,m=>{
+  const a=m.toLowerCase().split(/[\s-]+/).filter(x=>x!=='and');if(!bare&&!a.some(x=>M[x]))return m;
+  let tot=0,c=0;for(const x of a){if(x==='hundred')c=(c||1)*100;else if(M[x]){tot+=(c||1)*M[x];c=0}else{const v=W[x]||parseFloat(x.replace(/,/g,''));c=c>0&&c<10&&v>=10?c*100+v:c+v}}
+  return String(tot+c)})};
+function parseAll(t){
+  t=nums(t);const parts=t.split(/\s*\+\s*|\s+(?:and|then|plus)\s+|,\s+|[.;]\s+|\n/i).filter(x=>x.trim()),all=parts.map(parse);
+  if(all.length>1&&all.every(p=>p&&p.amount>=10)){all.forEach((p,i)=>{if(!p.note&&i)p.note=all[i-1].note});return all}
+  const one=parse(t);return one?[one]:[];
+}
+function parse(t){
+  const m=[...t.matchAll(/(?:₹|\brs\.?|\binr)?\s*(\d[\d,]*(?:\.\d{1,2})?)\s*(k\b)?/gi)].map(x=>({x,n:parseFloat(x[1].replace(/,/g,''))*(x[2]?1000:1)})).sort((a,b)=>b.n-a.n)[0];
+  if(!m||!(m.n>0))return null;
+  const note=(t.slice(0,m.x.index)+' '+t.slice(m.x.index+m.x[0].length)).replace(/\b(i have|i've|i|spent|spend|paid|add|rupees?|rs)\b/gi,' ').replace(/\s+/g,' ').trim().replace(/[.,\s]+$/,'').replace(/^(on|for)\b\s*/i,'').replace(/\s+(on|for)$/i,'');
+  return{amount:Math.round(m.n*100)/100,note:note.slice(0,200)};
+}
+const guess=t=>(CATS.find(c=>c[3].test(t.toLowerCase()))||C.other)[0];
+function say(m,bad){$('say').textContent=m;$('say').className=bad?'bad':''}
+function preview(){
+  const t=$('q').value,ps=parseAll(t),p=ps[0],k=ps.length>1?null:picked||(t.trim()?guess(t):null);
+  $('chips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  if(isSal(t))say('Tap Add to start a new salary month.');
+  else if(ps.length>1)say(ps.length+' entries, '+inr(sum(ps))+' in total. Each gets its own category.');
+  else if(p)say(inr(p.amount)+' will go under '+cat(k)[1]+'. Tap another category to change it.');
+  else say(t.trim()?'Add the amount too, like 500.':'Type an amount and a few words. The category is picked for you.');
+}
+function toast(m,fn){$('tmsg').textContent=m;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
+const fail=()=>toast('That did not save. Check your connection and try again.');
+
+function draw(){
+  const now=ago(0),cal=mode==='cal',live=now>=cur&&now<end,spent=sum(items),inc=cal?0:incomes[cur]||0,left=inc-spent,o={day:'numeric',month:'short',year:'numeric'};
+  $('msal').setAttribute('aria-pressed',!cal);$('mcal').setAttribute('aria-pressed',cal);
+  $('period').textContent=cal?fmt(cur,{month:'long',year:'numeric'}):cur===A?(end===Z?'No salary added yet':'Before '+fmt(end,o)):end===Z?'Since '+fmt(cur,o):fmt(cur,{day:'numeric',month:'short'})+' to '+fmt(add(end,-1),o);
+  $('next').disabled=end>now;$('prev').disabled=cur===A;
+  $('biglab').textContent=inc?(left<0?'Over your salary by':'Left from your salary'):cal?'Spent this month':'Spent so far';if(cal&&!live)$('biglab').textContent='Spent in the month';
+  $('big').textContent=inr(inc?Math.abs(left):spent);
+  let sub;
+  if(!loaded)sub=slow?"Can't reach your entries yet. Check your connection.":'Loading your entries';
+  else if(cal){const c=sum(Object.entries(incomes).filter(([k])=>k>=cur&&k<end).map(([,v])=>({amount:v})));sub=c?inr(c)+' salary credited in this month':items.length+(items.length===1?' entry':' entries')}
+  else if(!inc)sub=cur===A?(end===Z?'Tap Salary credited to start your month':'Spending before your first salary entry'):'Add your salary amount to see what is left';
+  else{sub=inr(spent)+' spent of '+inr(inc);if(live&&end===Z){const n=due(cur),days=Math.round((D(n)-D(now))/864e5);
+    sub+=days>0?(left>0?'. About '+inr(Math.floor(left/days))+' a day until '+fmt(n,{day:'numeric',month:'short'}):''):'. Salary is due. Tap Salary credited when it comes.'}}
+  $('sub').textContent=sub;
+  $('setb').hidden=cal||cur===A;$('setb').textContent=inc?'Edit salary':'Add amount';
+  const tot=CATS.map(c=>({c,v:sum(items.filter(e=>cat(e.category)===c)),n:items.filter(e=>cat(e.category)===c).length})).sort((a,b)=>b.v-a.v),base=Math.max(inc,spent)||1,max=tot[0].v||1;
+  $('bar').innerHTML=tot.filter(t=>t.v).map(t=>`<i style="width:${t.v/base*100}%;background:${t.c[2]}"></i>`).join('');
+  $('cats').innerHTML=tot.map(t=>`<button data-k="${t.c[0]}" aria-pressed="${filter===t.c[0]}" style="--c:${t.c[2]}"><span>${t.c[1]}</span><b>${inr(t.v)}</b><span class="t"><i style="width:${t.v/max*100}%"></i></span></button>`).join('');
+  $('lh').textContent=filter?cat(filter)[1]+' entries':'All entries';$('clear').hidden=!filter;
+  const f=$('find').value.trim().toLowerCase();
+  const show=items.filter(e=>(!filter||cat(e.category)[0]===filter)&&(!f||(e.note+' '+cat(e.category)[1]+' '+e.amount).toLowerCase().includes(f))).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));
+  const by={};show.forEach(e=>(by[e.date]??=[]).push(e));
+  $('list').innerHTML=show.length?Object.entries(by).map(([d,a])=>`<div class="day"><span>${d===now?'Today':d===ago(1)?'Yesterday':fmt(d,{weekday:'short',day:'numeric',month:'short'})}</span><span>${inr(sum(a))}</span></div>`+a.map(e=>`<button data-id="${esc(e.id)}" style="--c:${cat(e.category)[2]}"><i></i><span>${esc(e.note||cat(e.category)[1])}<small>${cat(e.category)[1]}</small></span><b>${inr(e.amount)}</b></button>`).join('')).join(''):`<p class="none">${!loaded?'Your entries will show here.':f||filter?'Nothing matches.':'No spending recorded yet. Add your first one above.'}</p>`;
+}
+function watch(){
+  stop?.();[cur,end]=range(at);const my=++seq;items=[];loaded=slow=false;draw();if(!db)return;
+  const t=setTimeout(()=>{if(my===seq){slow=true;draw()}},10000);
+  stop=db.collection('expenses').where('date','>=',cur).where('date','<',end).onSnapshot(s=>{
+    if(my!==seq)return;
+    items=s.docs.map(d=>({...d.data(),id:d.id})).filter(e=>typeof e.amount==='number'&&/^\d{4}-\d\d-\d\d$/.test(e.date));
+    if(!s.metadata.fromCache||items.length){loaded=true}if(!s.metadata.fromCache)clearTimeout(t);draw();
+  },()=>{clearTimeout(t);slow=true;loaded=false;draw()});
+}
+const go=a=>{at=a;const[x,y]=range(a);if(x!==cur||y!==end)watch();else draw()};
+const setMode=m=>{if(m!==mode){mode=m;at=ago(0);watch()}};
+const isSal=t=>/\bsalary\b/i.test(t)&&/credit|creat|came|receiv|\bgot\b/i.test(t);
+const body=({id,...e})=>e;
+
+$('chips').innerHTML=CATS.map(c=>`<button type="button" data-k="${c[0]}" aria-pressed="false" style="--c:${c[2]}">${c[1]}</button>`).join('');
+$('ec').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){picked=picked===b.dataset.k?null:b.dataset.k;preview()}};
+$('q').oninput=preview;
+$('when').onchange=()=>{const x=$('when').value==='x';$('day').hidden=!x;if(x){$('day').max=ago(0);$('day').value||=ago(2)}};
+$('add').onsubmit=e=>{
+  e.preventDefault();if(!db)return;
+  const t=$('q').value,ps=parseAll(t);if(isSal(t)){$('q').value='';picked=null;preview();return openSal(null,ps[0]?.amount)}
+  if(!ps.length){say('Add an amount, like 500 dinner.',true);return}
+  const w=$('when').value,date=w==='x'?$('day').value:ago(+w);if(!date){say('Pick a date.',true);return}
+  const now=Date.now(),recs=ps.map((p,i)=>({...p,category:ps.length===1&&picked||guess(p.note),date,at:now+i})),refs=recs.map(()=>db.collection('expenses').doc());
+  Promise.allSettled(recs.map((x,i)=>refs[i].set(x))).then(o=>{const bad=recs.filter((_,i)=>o[i].status==='rejected');if(bad.length){if(!$('q').value){$('q').value=bad.map(x=>x.amount+' '+x.note).join(', ');preview()}fail()}});
+  $('q').value='';picked=null;$('when').value='0';$('day').hidden=true;preview();go(date);
+  toast(recs.length>1?'Added '+recs.length+' entries, '+inr(sum(recs)):'Added '+inr(recs[0].amount)+' to '+cat(recs[0].category)[1],()=>refs.forEach(x=>x.delete().catch(fail)));
+};
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
+$('prev').onclick=()=>go(add(cur,-1));$('next').onclick=()=>go(end);$('msal').onclick=()=>setMode('sal');$('mcal').onclick=()=>setMode('cal');
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){filter=filter===b.dataset.k?null:b.dataset.k;draw()}};
+$('clear').onclick=()=>{filter=null;draw()};$('find').oninput=draw;
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('list').onclick=e=>{const b=e.target.closest('button');editing=b&&items.find(x=>x.id===b.dataset.id);if(!editing)return;
+  $('ea').value=editing.amount;$('en').value=editing.note||'';$('ec').value=cat(editing.category)[0];$('edt').value=editing.date;$('ed').showModal()};
+$('edf').onsubmit=e=>{e.preventDefault();const old=editing,n={...body(old),amount:Math.round($('ea').value*100)/100,note:$('en').value.trim(),category:$('ec').value,date:$('edt').value};
+  const r=db.doc('expenses/'+old.id);r.set(n).catch(fail);$('ed').close();toast('Entry updated',()=>r.set(body(old)).catch(fail))};
+$('del').onclick=()=>{const old=editing,r=db.doc('expenses/'+old.id);r.delete().catch(fail);$('ed').close();toast('Entry deleted',()=>r.set(body(old)).catch(fail))};
+function openSal(k,amt){
+  const last=Object.keys(incomes).sort().pop();salEdit=k;
+  $('sdh').textContent=k?'Edit salary':'Salary credited';$('sa').value=amt||(k?incomes[k]:last&&incomes[last])||'';
+  $('sdt').max=ago(0);$('sdt').value=k||ago(0);$('sdel').hidden=!k;
+  $('snote').textContent=k?'Changing the date moves the start of this month.':'This starts a new month from the credit date.'+(last?' Your last one was on '+fmt(last,{day:'numeric',month:'short'})+'.':'');
+  $('sd').showModal();
+}
+const putSal=async(k,v)=>{const x=db.doc('salary/'+k);return v===undefined?x.delete():x.set({amount:v})};
+$('cred').onclick=()=>openSal(null);$('setb').onclick=()=>openSal(cur);
+$('sf').onsubmit=async e=>{e.preventDefault();const k=$('sdt').value,v=Math.round($('sa').value*100)/100,old=salEdit,oldV=incomes[old],before=incomes[k];$('sd').close();
+  mode='sal';at=k;
+  toast(old?'Salary updated':'New month started from '+fmt(k,{day:'numeric',month:'short'}),async()=>{try{await putSal(k,before);if(old&&old!==k)await putSal(old,oldV)}catch{fail()}});
+  try{await putSal(k,v);if(old&&old!==k)await putSal(old)}catch{fail()}go(at)};
+$('sdel').onclick=()=>{const k=salEdit,v=incomes[k];$('sd').close();putSal(k).catch(fail);toast('Salary deleted. Its entries join the month before.',()=>putSal(k,v).catch(fail))};
+
+// Voice: the browser's own, else the keyboard's mic
+let rec=null,noSR=false,heard='';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const micOn=on=>{$('mic').setAttribute('aria-pressed',on);$('micl').textContent=on?'Listening. Tap to stop':'Say it';if(on)say('Say something like "500 spent on dinner".')};
+const put=t=>{$('q').value=t.trim();if($('q').value)preview()};
+const finish=()=>{if(!heard.trim())return say('I did not hear anything. Try again.',true);put(heard);if(isSal(heard)||parseAll(heard).length)$('add').requestSubmit();else say('I did not catch an amount. Add it, then tap Add.',true)};
+const keyboard=()=>{$('q').focus();say('Tap the mic on your keyboard, speak, then tap Add.')};
+$('mic').onclick=()=>{
+  if(rec)return rec.stop();
+  if(!SR||noSR)return keyboard();
+  heard='';let err=null;const x=rec=new SR();x.lang='en-IN';x.interimResults=true;
+  x.onresult=e=>{heard=[...e.results].map(r=>r[0].transcript).join(' ');put(heard)};
+  x.onerror=e=>{err=e.error};
+  x.onend=()=>{rec=null;micOn(false);if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'){noSR=true;keyboard()}else if(err&&err!=='no-speech')say('Voice stopped working. Try again.',true);else finish()};
+  try{x.start();micOn(true)}catch{rec=null;noSR=true;keyboard()}
+};
+
+async function boot(s){
+  if(s.q){$('q').value=s.q;picked=s.picked}
+  at=ago(0);[cur,end]=range(at);draw();preview();
+  try{db=await openStore()}catch{$('sub').textContent='This browser cannot save entries';say('Saving is blocked here. Turn off private browsing, or open this in Safari or Chrome.',true);return}
+  navigator.storage?.persist?.().catch(()=>{});
+  $('go').disabled=$('mic').disabled=$('cred').disabled=false;
+  if(!Object.keys(db.all()).some(k=>k.startsWith('salary/')))mode='cal';
+  watch();
+  db.doc('settings/main').onSnapshot(x=>{const p=x.data()?.payday;if(Number.isInteger(p)&&p>0&&p<29&&p!==payday){payday=p;draw()}$('pd').value=payday;const b=x.data()?.backup;lastBackup=b||0;dataNote()},()=>{});
+  db.collection('salary').onSnapshot(x=>{incomes=Object.fromEntries(x.docs.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d.id)).map(d=>[d.id,+d.data().amount||0]));go(at)},()=>{});
+  let day=at;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day!==ago(0)){const was=at===day;day=ago(0);was?go(day):draw()}});
+}
+
+// Backup and restore
+let lastBackup=0;
+const setMain=o=>db.doc('settings/main').set({...db.all()['settings/main'],...o});
+function dataNote(){
+  const n=Object.keys(db.all()).filter(k=>k.startsWith('expenses/')).length,d=lastBackup?Math.floor((Date.now()-lastBackup)/864e5):null;
+  $('lastb').textContent=d===null?'No backup saved yet.':'Last backup: '+(d<1?'today':d===1?'yesterday':d+' days ago')+'.';
+  $('nudge').hidden=!(n>=20&&(d===null||d>=30));$('nudge').textContent='You have '+n+' entries. Time to save a backup.';
+}
+$('bk').onclick=async()=>{
+  if(!db)return;const name='expenses-backup-'+ago(0)+'.json',f=new File([JSON.stringify({app:'expenses',version:1,docs:db.all()},null,1)],name,{type:'application/json'});
+  try{
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+    await setMain({backup:Date.now()});toast('Backup made. Keep it somewhere safe, like Files or Drive.');
+  }catch(e){if(e.name!=='AbortError')toast('The backup did not save. Try again.')}
+};
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async()=>{
+  const f=$('rf').files[0];$('rf').value='';if(!f||!db)return;
+  try{
+    const j=JSON.parse(await f.text());if(j.app!=='expenses')throw 0;
+    const day=/^\d{4}-\d\d-\d\d$/,num=x=>typeof x==='number'&&isFinite(x)&&x>=0,out={},old=db.all();let n=0;
+    for(const[k,v]of Object.entries(j.docs)){const[c,id,more]=k.split('/');if(!id||more!==undefined||!v)continue;
+      if(c==='expenses'&&num(v.amount)&&day.test(v.date)){out[k]={amount:v.amount,note:String(v.note??'').slice(0,200),category:cat(v.category)[0],date:v.date,at:num(v.at)?v.at:0};n++}
+      else if(c==='salary'&&day.test(id)&&num(v.amount))out[k]={amount:v.amount}
+      else if(k==='settings/main'&&!old[k]?.payday&&Number.isInteger(v.payday)&&v.payday>0&&v.payday<29)out[k]={...old[k],payday:v.payday}}
+    if(!Object.keys(out).length)throw 0;
+    await db.putAll(out);if(Object.keys(incomes).length)setMode('sal');toast('Restored '+n+(n===1?' entry':' entries')+'. Your other entries are still here.');dataNote();
+  }catch{toast('That is not a backup from this app.')}
+};
+$('pd').onchange=()=>{const v=+$('pd').value;if(Number.isInteger(v)&&v>0&&v<29)setMain({payday:v}).catch(fail);else $('pd').value=payday};
+
+// Installing. On iPhone the Home Screen app keeps its own data, so it comes before the first entry.
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(navigator.userAgent);
+let ask;
+if(!app&&(ios||and)){let hid;try{hid=sessionStorage.getItem('later')}catch{}
+  $('how').textContent=ios?'In Safari, tap Share, then Add to Home Screen. Do it before you add entries: the Home Screen app keeps its own data, so anything typed here stays behind.':'Tap Install app below, or open the Chrome menu and choose Add to Home screen.';
+  $('inst').hidden=!!hid}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('doinst').hidden=false});
+$('doinst').onclick=async()=>{ask?.prompt();const c=await ask?.userChoice;ask=null;$('doinst').hidden=true;if(c?.outcome==='accepted')$('inst').hidden=true};
+$('later').onclick=()=>{$('inst').hidden=true;try{sessionStorage.setItem('later',1)}catch{}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot({});
+}
+</script></body></html>
