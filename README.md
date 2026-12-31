@@ -13,10 +13,10 @@ Plain HTML, CSS and JavaScript. There is no build step.
 
 ## Put it online with GitHub Pages
 
-1. Create a **public** repository, for example `expenses`. Free GitHub accounts can use Pages only on public repositories.
+1. Create a **public** repository, for example `kharcha-wahi`. Free GitHub accounts can use Pages only on public repositories.
 2. Upload everything in this folder to the top level of the repository.
 3. Open **Settings > Pages**. Under **Source** choose **Deploy from a branch**, then `main` and `/ (root)`, and save.
-4. After a minute or two the app is at `https://YOUR-NAME.github.io/expenses/`.
+4. After a minute or two the app is at `https://YOUR-NAME.github.io/kharcha-wahi/`.
 
 The repository holds only code. Never upload a backup file, because it contains someone's spending.
 
