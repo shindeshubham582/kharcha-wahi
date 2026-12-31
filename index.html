@@ -33,7 +33,8 @@ h1,h2,p{margin:0}h2{font-size:20px;line-height:1.2}
 .main:disabled{opacity:.5}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script src="report.js"></script>
+</head><body>
 
 <style>
 header{background:var(--top);color:var(--topink);padding-block:calc(14px + env(safe-area-inset-top,0px)) 24px}
@@ -89,6 +90,7 @@ header :focus-visible{outline-color:var(--topink)}
 section{border-top:1px solid var(--line);padding-block:22px}
 #cats button{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;text-align:left;padding:8px;margin-inline:-8px;width:calc(100% + 16px)}
 #cats button[aria-pressed=true]{background:var(--field)}
+#cats small{color:var(--soft);font-size:14px;margin-left:4px}
 #cats b,#list b{font-variant-numeric:tabular-nums}
 #cats span.t{grid-column:1/-1;height:10px;border-radius:4px;background:var(--field)}#cats span.t i{display:block;height:100%;border-radius:4px;background:var(--c)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
@@ -105,7 +107,33 @@ dialog form{display:grid;gap:12px}dialog label{display:grid;gap:4px}
 main{padding-bottom:90px}
 </style>
 <main>
-<section><div class="in"><h2 style="margin-bottom:10px">By category</h2><div id="cats"></div></div></section>
+<section><div class="in"><h2 style="margin-bottom:10px">Where the money went</h2><div id="cats"></div></div></section>
+<style>
+#days{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:8px;border-bottom:1.5px solid var(--soft);touch-action:pan-y;cursor:pointer;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+#days i{flex:1;max-width:28px;height:100%;display:flex;align-items:flex-end}
+#days i::before{content:"";width:100%;height:var(--h);background:var(--hot);border-radius:4px 4px 0 0}
+#days[data-on] i:not(.on)::before{opacity:.35}
+#top{color:var(--soft);font-size:14px;margin-top:10px}
+#ticks{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:4px}
+#dnote{color:var(--soft);margin-top:8px}#rep{width:100%;margin-top:18px;border:2px solid var(--ink);font-weight:700;min-height:52px}
+</style>
+<section><div class="in"><h2 id="dh">Day by day</h2><p id="dread" aria-live="polite" style="margin-top:4px"></p>
+<p id="top"></p><div id="days" tabindex="0" role="img"></div><div id="ticks" aria-hidden="true"></div><p id="dnote"></p>
+</div></section>
+<style>
+#cmp .pick{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--field);border-radius:12px;padding:4px;margin:10px 0 14px}
+#cmp .pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+#cres p.big{font-size:19px;font-weight:700;line-height:1.35;margin-bottom:12px}
+#cres .b{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-bottom:10px}#cres .b b,#cres li b{font-variant-numeric:tabular-nums}
+#cres .b span.t{grid-column:1/-1;height:16px}#cres .b i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--hot)}#cres .b.old i{background:light-dark(#a39a86,#847b69)}
+#cres ul{list-style:none;margin:16px 0 0;padding:0}#cres li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+#cres small{color:var(--soft);font-size:14px;display:block;line-height:1.3}#cres .n{color:var(--soft);margin-top:10px}
+</style>
+<section id="cmp"><div class="in"><h2>Compare</h2>
+<div class="pick" role="group" aria-label="Compare by"><button id="cm" aria-pressed="true">With last month</button><button id="ct" aria-pressed="false">Last 10 days</button></div>
+<div id="cres" aria-live="polite"></div></div></section>
+<section><div class="in"><h2>Report</h2><p style="color:var(--soft);margin-top:4px">One page with your totals, charts and biggest expenses for the month you are viewing.</p>
+<button id="rep">Download report (PDF)</button></div></section>
 <section><div class="in"><div class="head"><h2 id="lh">All entries</h2><button id="clear" hidden>Show all</button></div>
 <input id="find" type="search" placeholder="Search entries" aria-label="Search entries"><div id="list"></div></div></section>
 <style>
@@ -198,6 +226,61 @@ function preview(){
 function toast(m,fn){$('tmsg').textContent=m;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
 const fail=()=>toast('That did not save. Check your connection and try again.');
 
+const share=(v,t)=>{const p=v/t*100;return p<1?'under 1%':Math.round(p)+'%'};
+// Large planned payments would flatten every other day, so the daily chart leaves them out unless you pick that category
+const BIG=['invest','homeloan','insurance'];
+let days=[],dayOn=null;
+function buckets(list){
+  const now=ago(0),first=list.map(e=>e.date).sort()[0],from=cur===A?first:cur;if(!from)return[];
+  let to=end===Z?(cur===A?now:[now,add(due(cur),-1)].sort().pop()):add(end,-1);
+  const last=list.map(e=>e.date).sort().pop();if(last>to)to=last;
+  const n=Math.round((D(to)-D(from))/864e5)+1,by={};list.forEach(e=>{const k=n>62?e.date.slice(0,7):e.date;by[k]=(by[k]||0)+e.amount});
+  const out=[];
+  if(n>62){for(let d=D(from.slice(0,7)+'-01');iso(d)<=to;d.setMonth(d.getMonth()+1)){const k=iso(d);out.push({k,name:fmt(k,{month:'long',year:'numeric'}),tick:fmt(k,{month:'short',year:'2-digit'}),v:by[k.slice(0,7)]||0})}}
+  else for(let i=0;i<n;i++){const k=add(from,i);out.push({k,name:fmt(k,{weekday:'short',day:'numeric',month:'short'}),tick:fmt(k,{day:'numeric',month:'short'}),v:Math.round((by[k]||0)*100)/100})}
+  out.monthly=n>62;return out;
+}
+const niceTop=v=>{const p=10**Math.floor(Math.log10(v||1));return[1,2,4,5,10].find(m=>m*p>=v)*p};
+const everyday=()=>items.filter(e=>filter?cat(e.category)[0]===filter:!BIG.includes(cat(e.category)[0]));
+function readDay(){
+  const hi=days.reduce((a,b)=>b.v>(a?.v||0)?b:a,null),d=days[dayOn]||hi;
+  $('dread').innerHTML=d?(days[dayOn]?'':'Highest: ')+esc(d.name)+', <b>'+inr(d.v)+'</b>':'Nothing to show yet.';
+  $('days').toggleAttribute('data-on',!!days[dayOn]);[...$('days').children].forEach((x,i)=>x.classList.toggle('on',i===dayOn));
+}
+function drawDays(){
+  days=buckets(everyday());const mx=Math.max(0,...days.map(d=>d.v)),top=niceTop(mx);if(!mx)days=[];
+  if(!(dayOn<days.length))dayOn=null;
+  $('dh').textContent=(days.monthly?'Month by month':'Day by day')+(filter?': '+cat(filter)[1]:'');
+  $('top').textContent=mx?'Top line is '+inr(top):'';$('days').hidden=$('ticks').hidden=!mx;
+  $('days').innerHTML=days.map(d=>`<i style="--h:${d.v?Math.max(d.v/top*100,1.5):0}%"></i>`).join('');
+  $('days').setAttribute('aria-label',days.filter(d=>d.v).map(d=>d.name+' '+inr(d.v)).join(', '));
+  const n=days.length,t=n<4?days:[0,1,2,3].map(i=>days[Math.round(i*(n-1)/3)]);$('ticks').innerHTML=t.map(d=>`<span>${esc(d.tick)}</span>`).join('');
+  const left=filter?0:sum(items.filter(e=>BIG.includes(cat(e.category)[0])));
+  $('dnote').textContent=left?'Leaves out '+inr(left)+' of investments, home loan and insurance, so everyday spending is easy to see.':'';
+  $('rep').disabled=!items.length;readDay();
+}
+let cmpBy='m';
+function drawCmp(){
+  $('cm').setAttribute('aria-pressed',cmpBy==='m');$('ct').setAttribute('aria-pressed',cmpBy==='t');
+  const all=db?Object.entries(db.all()).filter(([k,e])=>k.startsWith('expenses/')&&typeof e.amount==='number').map(([,e])=>e):[],now=ago(0),out=$('cres');
+  const none=t=>out.innerHTML='<p class="n" style="margin:0">'+esc(t)+'</p>',d=(k)=>fmt(k,{day:'numeric',month:'short'});
+  if(!all.length)return none('Add some expenses first.');
+  const first=all.map(e=>e.date).sort()[0];let a1,a2,b1,b2,na,nb;   // a: this period, b: the one before; ends not included
+  if(cmpBy==='t'){a2=add(now,1);a1=add(a2,-10);b2=a1;b1=add(b2,-10);na='Last 10 days';nb='10 days before';
+    if(first>b1)return none('Your entries start on '+d(first)+'. This needs 20 days of entries, so it will be ready on '+d(add(first,19))+'.')}
+  else{
+    if(cur===A)return none('Add your salary to compare salary months, or switch to Calendar month at the top.');
+    const[p1,p2]=range(add(cur,-1));if(p1===A||first>p1)return none('Nothing to compare with yet. This fills in once you have a full '+(mode==='cal'?'calendar':'salary')+' month of entries before this one.');
+    const live=now>=cur&&now<end,n=Math.round((D(live?add(now,1):end)-D(cur))/864e5);a1=cur;a2=live?add(now,1):end;b1=p1;b2=live&&add(p1,n)<p2?add(p1,n):p2;
+    na=live?'This month, day 1 to '+n:'This month';nb=live?'Last month, '+(b2===p2?'all of it':'day 1 to '+n):'Month before'}
+  const ev=all.filter(e=>!BIG.includes(cat(e.category)[0])),A1=ev.filter(e=>e.date>=a1&&e.date<a2),B1=ev.filter(e=>e.date>=b1&&e.date<b2),va=sum(A1),vb=sum(B1),df=Math.round((va-vb)*100)/100,mx=Math.max(va,vb)||1;
+  const say=v=>v?inr(Math.abs(v))+(v>0?' more':' less'):'the same';
+  const rows=CATS.map(c=>{const f=x=>sum(x.filter(e=>cat(e.category)===c)),x=f(A1),y=f(B1);return{c,x,y,d:Math.round((x-y)*100)/100}}).filter(q=>q.d).sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).slice(0,4);
+  out.innerHTML=`<p class="big">${df?'You spent '+say(df)+' than '+(cmpBy==='t'?'in the 10 days before':a2===end?'the month before':'by this point last month'):'You spent the same in both'}</p>`
+    +[[na,a1,a2,va,''],[nb,b1,b2,vb,' old']].map(([n,f,t,v,k])=>`<div class="b${k}"><span>${n}<small>${d(f)} to ${d(add(t,-1))}</small></span><b>${inr(v)}</b><span class="t"><i style="width:${v/mx*100}%"></i></span></div>`).join('')
+    +(rows.length?'<ul>'+rows.map(q=>`<li><span>${q.c[1]}<small>${inr(q.y)} before, ${inr(q.x)} now</small></span><b>${say(q.d)}</b></li>`).join('')+'</ul>':'')
+    +'<p class="n">Everyday spending only, without investments, home loan and insurance.</p>';
+}
 function draw(){
   const now=ago(0),cal=mode==='cal',live=now>=cur&&now<end,spent=sum(items),inc=cal?0:incomes[cur]||0,left=inc-spent,o={day:'numeric',month:'short',year:'numeric'};
   $('msal').setAttribute('aria-pressed',!cal);$('mcal').setAttribute('aria-pressed',cal);
@@ -215,7 +298,8 @@ function draw(){
   $('setb').hidden=cal||cur===A;$('setb').textContent=inc?'Edit salary':'Add amount';
   const tot=CATS.map(c=>({c,v:sum(items.filter(e=>cat(e.category)===c)),n:items.filter(e=>cat(e.category)===c).length})).sort((a,b)=>b.v-a.v),base=Math.max(inc,spent)||1,max=tot[0].v||1;
   $('bar').innerHTML=tot.filter(t=>t.v).map(t=>`<i style="width:${t.v/base*100}%;background:${t.c[2]}"></i>`).join('');
-  $('cats').innerHTML=tot.map(t=>`<button data-k="${t.c[0]}" aria-pressed="${filter===t.c[0]}" style="--c:${t.c[2]}"><span>${t.c[1]}</span><b>${inr(t.v)}</b><span class="t"><i style="width:${t.v/max*100}%"></i></span></button>`).join('');
+  $('cats').innerHTML=tot.map(t=>`<button data-k="${t.c[0]}" aria-pressed="${filter===t.c[0]}" style="--c:${t.c[2]}"><span>${t.c[1]}${t.v&&spent?`<small> ${share(t.v,spent)}</small>`:''}</span><b>${inr(t.v)}</b><span class="t"><i style="width:${t.v/max*100}%"></i></span></button>`).join('');
+  drawDays();drawCmp();
   $('lh').textContent=filter?cat(filter)[1]+' entries':'All entries';$('clear').hidden=!filter;
   const f=$('find').value.trim().toLowerCase();
   const show=items.filter(e=>(!filter||cat(e.category)[0]===filter)&&(!f||(e.note+' '+cat(e.category)[1]+' '+e.amount).toLowerCase().includes(f))).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));
@@ -235,6 +319,28 @@ const go=a=>{at=a;const[x,y]=range(a);if(x!==cur||y!==end)watch();else draw()};
 const setMode=m=>{if(m!==mode){mode=m;at=ago(0);watch()}};
 const isSal=t=>/\bsalary\b/i.test(t)&&/credit|creat|came|receiv|\bgot\b/i.test(t);
 const body=({id,...e})=>e;
+{const pick=e=>{const b=$('days').getBoundingClientRect(),kids=$('days').children;if(!kids.length)return;const w=kids[0].getBoundingClientRect().width+2;dayOn=Math.min(days.length-1,Math.max(0,Math.floor((e.clientX-b.left)/w)));readDay()};
+$('days').onpointerdown=pick;$('days').onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)pick(e)};$('days').onpointerleave=e=>{if(e.pointerType==='mouse'){dayOn=null;readDay()}};
+$('days').onkeydown=e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(!m||!days.length)return;e.preventDefault();dayOn=dayOn===null?(m>0?0:days.length-1):Math.min(days.length-1,Math.max(0,dayOn+m));readDay()}}
+$('cm').onclick=()=>{cmpBy='m';drawCmp()};$('ct').onclick=()=>{cmpBy='t';drawCmp()};
+$('rep').onclick=async()=>{
+  const keep=filter;let data;
+  try{filter=null;const spent=sum(items),inc=mode==='cal'?0:incomes[cur]||0,now=ago(0),sal=mode==='cal'?sum(Object.entries(incomes).filter(([k])=>k>=cur&&k<end).map(([,v])=>({amount:v}))):inc;
+    const all=buckets(items),past=all.monthly?0:all.filter(d=>d.k<=now).length,daily=buckets(everyday()),big=sum(items.filter(e=>BIG.includes(cat(e.category)[0])));
+    data={period:$('period').textContent,made:fmt(now,{day:'numeric',month:'long',year:'numeric'}),
+      figs:[['Spent',inr(spent)],sal?[mode==='cal'?'Salary credited':'Salary',inr(sal)]:['Entries',String(items.length)],inc?[inc>=spent?'Left':'Over by',inr(Math.abs(inc-spent))]:null,past?['Average a day',inr(Math.round(spent/past))]:null].filter(Boolean),
+      cats:CATS.map(c=>({name:c[1],color:c[2],v:sum(items.filter(e=>cat(e.category)===c))})).filter(c=>c.v).sort((a,b)=>b.v-a.v).map(c=>({...c,label:inr(c.v),share:share(c.v,spent)})),
+      days:daily.some(d=>d.v)?daily:[],monthly:daily.monthly,topv:niceTop(Math.max(0,...daily.map(d=>d.v))),topl:inr(niceTop(Math.max(0,...daily.map(d=>d.v)))),
+      note:big?'Leaves out '+inr(big)+' of investments, home loan and insurance.':'',
+      five:[...items].sort((a,b)=>b.amount-a.amount).slice(0,5).map(e=>({note:e.note||cat(e.category)[1],cat:cat(e.category)[1],color:cat(e.category)[2],date:fmt(e.date,{day:'numeric',month:'short'}),amt:inr(e.amount)}))};
+  }finally{filter=keep}
+  try{await saveFile(new File([makeReport(data)],'kharcha-wahi-report-'+(cur===A?ago(0):cur)+'.pdf',{type:'application/pdf'}));toast('Report ready.')}
+  catch(e){if(e.name!=='AbortError')toast('The report did not save. Try again.')}
+};
+async function saveFile(f){
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+}
 
 $('chips').innerHTML=CATS.map(c=>`<button type="button" data-k="${c[0]}" aria-pressed="false" style="--c:${c[2]}">${c[1]}</button>`).join('');
 $('ec').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
@@ -317,8 +423,7 @@ function dataNote(){
 $('bk').onclick=async()=>{
   if(!db)return;const name='kharcha-wahi-backup-'+ago(0)+'.json',f=new File([JSON.stringify({app:'expenses',version:1,docs:db.all()},null,1)],name,{type:'application/json'});
   try{
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+    await saveFile(f);
     await setMain({backup:Date.now()});toast('Backup made. Keep it somewhere safe, like Files or Drive.');
   }catch(e){if(e.name!=='AbortError')toast('The backup did not save. Try again.')}
 };
@@ -348,6 +453,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('doinst').
 $('doinst').onclick=async()=>{ask?.prompt();const c=await ask?.userChoice;ask=null;$('doinst').hidden=true;if(c?.outcome==='accepted')$('inst').hidden=true};
 $('later').onclick=()=>{$('inst').hidden=true;try{sessionStorage.setItem('later',1)}catch{}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.fonts?.load('700 16px Mukta','₹ka').catch(()=>{});document.fonts?.load('500 16px Mukta','₹ka').catch(()=>{});
 boot({});
 }
 </script></body></html>

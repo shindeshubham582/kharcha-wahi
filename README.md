@@ -8,6 +8,7 @@ Plain HTML, CSS and JavaScript. There is no build step.
 |---|---|
 | `index.html` | The whole screen: layout, styles and logic |
 | `store.js` | Saves entries on the phone (IndexedDB) |
+| `report.js` | Draws the one-page PDF report |
 | `sw.js` | Lets the app open without internet |
 | `manifest.webmanifest`, `icons/` | Name and icon on the Home Screen |
 
@@ -29,6 +30,6 @@ Keep the same address. Entries are tied to it, so moving to a new address starts
 
 ## Change it
 
-Edit the files, then raise `VERSION` in `sw.js` (for example `v2` to `v3`). Phones get the new version in the background and show it the next time the app is opened. Entries are kept.
+Edit the files, then raise `VERSION` in `sw.js` (for example `v3` to `v4`). Phones get the new version in the background and show it the next time the app is opened. Entries are kept.
 
 To try it on a computer: `npx serve .`
