@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Expenses</title>
+<title>Kharcha Wahi</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffc933">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Expenses">
+<meta name="apple-mobile-web-app-title" content="Kharcha Wahi">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/192.png">
 <link rel="apple-touch-icon" href="icons/180.png">
@@ -315,7 +315,7 @@ function dataNote(){
   $('nudge').hidden=!(n>=20&&(d===null||d>=30));$('nudge').textContent='You have '+n+' entries. Time to save a backup.';
 }
 $('bk').onclick=async()=>{
-  if(!db)return;const name='expenses-backup-'+ago(0)+'.json',f=new File([JSON.stringify({app:'expenses',version:1,docs:db.all()},null,1)],name,{type:'application/json'});
+  if(!db)return;const name='kharcha-wahi-backup-'+ago(0)+'.json',f=new File([JSON.stringify({app:'expenses',version:1,docs:db.all()},null,1)],name,{type:'application/json'});
   try{
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}

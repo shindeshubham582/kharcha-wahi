@@ -1,4 +1,4 @@
-# Expenses
+# Kharcha Wahi
 
 A phone expense tracker for the family. It works offline, and each person's data stays on their own phone.
 
@@ -29,6 +29,6 @@ Keep the same address. Entries are tied to it, so moving to a new address starts
 
 ## Change it
 
-Edit the files, then raise `VERSION` in `sw.js` (`v1` to `v2`). Phones get the new version in the background and show it the next time the app is opened. Entries are kept.
+Edit the files, then raise `VERSION` in `sw.js` (for example `v2` to `v3`). Phones get the new version in the background and show it the next time the app is opened. Entries are kept.
 
 To try it on a computer: `npx serve .`
